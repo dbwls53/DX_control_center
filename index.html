@@ -1,263 +1,123 @@
 <!DOCTYPE html>
 <html lang="ko">
+
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ThinQ Sense - 보호자 관제 센터</title>
+  <title>ThinQ Sense 관제 대시보드</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;600;700&display=swap');
-    
-    :root {
-      --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
-      --glass-bg: rgba(255, 255, 255, 0.05);
-      --glass-border: rgba(255, 255, 255, 0.1);
-      --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-      --accent: #E42857;
-      --accent-hover: #ff3366;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-    }
-    
     body {
-      margin: 0;
-      padding: 0;
-      font-family: 'Pretendard', sans-serif;
-      background: var(--bg-gradient);
-      color: var(--text-main);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      overflow-x: hidden;
+      background-color: #0B0E14;
+      color: #E2E8F0;
+      font-family: 'Inter', sans-serif;
     }
 
-    /* 배경 데코레이션 */
-    .blob {
+    .glass-panel {
+      background: rgba(30, 41, 59, 0.7);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .glow-active {
+      box-shadow: 0 0 15px rgba(56, 189, 248, 0.5);
+      border-color: rgba(56, 189, 248, 0.8);
+    }
+
+    .neon-text {
+      color: #38BDF8;
+      text-shadow: 0 0 8px rgba(56, 189, 248, 0.5);
+    }
+
+    /* Animations */
+    @keyframes spin-slow {
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    .spin-active {
+      animation: spin-slow 3s linear infinite;
+    }
+
+    @keyframes pulse-ring {
+      0% {
+        transform: scale(0.8);
+        opacity: 0.5;
+      }
+
+      100% {
+        transform: scale(1.3);
+        opacity: 0;
+      }
+    }
+
+    .pulse-effect::before {
+      content: '';
       position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
       border-radius: 50%;
-      filter: blur(80px);
-      z-index: -1;
-      opacity: 0.5;
+      border: 2px solid #38BDF8;
+      animation: pulse-ring 2s infinite;
     }
-    .blob-1 { top: -10%; left: -10%; width: 500px; height: 500px; background: #c026d3; }
-    .blob-2 { bottom: -10%; right: -10%; width: 600px; height: 600px; background: #2563eb; }
-
-    header {
-      width: 100%;
-      padding: 40px 20px 20px;
-      text-align: center;
-      box-sizing: border-box;
-    }
-
-    h1 {
-      font-size: 2.2rem;
-      font-weight: 800;
-      margin: 0;
-      background: linear-gradient(to right, #fff, #a5b4fc);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 1200px;
-      padding: 20px;
-      box-sizing: border-box;
-    }
-
-    /* 연결 패널 글래스모피즘 */
-    .connection-panel {
-      background: var(--glass-bg);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--glass-border);
-      box-shadow: var(--glass-shadow);
-      border-radius: 20px;
-      padding: 30px;
-      display: flex;
-      gap: 15px;
-      justify-content: center;
-      align-items: center;
-      margin-bottom: 40px;
-      flex-wrap: wrap;
-    }
-
-    input[type="text"] {
-      background: rgba(0, 0, 0, 0.2);
-      border: 1px solid var(--glass-border);
-      color: white;
-      padding: 16px 24px;
-      border-radius: 12px;
-      font-size: 1rem;
-      outline: none;
-      width: 320px;
-      transition: all 0.3s ease;
-    }
-    input[type="text"]:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 15px rgba(228, 40, 87, 0.3);
-    }
-
-    button {
-      background: var(--accent);
-      color: white;
-      border: none;
-      padding: 16px 36px;
-      border-radius: 12px;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      box-shadow: 0 4px 15px rgba(228, 40, 87, 0.4);
-    }
-    button:hover {
-      background: var(--accent-hover);
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(228, 40, 87, 0.6);
-    }
-    button:active { transform: translateY(0); }
-
-    /* 대시보드 그리드 */
-    .dashboard {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 25px;
-      display: none;
-    }
-
-    /* 기기 카드 글래스모피즘 */
-    .device-card {
-      background: var(--glass-bg);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--glass-border);
-      box-shadow: var(--glass-shadow);
-      border-radius: 20px;
-      padding: 25px;
-      transition: transform 0.3s ease, border-color 0.3s ease;
-      position: relative;
-      overflow: hidden;
-    }
-    .device-card:hover {
-      transform: translateY(-5px);
-      border-color: rgba(255,255,255,0.3);
-    }
-
-    .device-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
-    }
-
-    .device-name {
-      font-size: 1.3rem;
-      font-weight: 700;
-      margin: 0;
-    }
-
-    .status-badge {
-      padding: 6px 14px;
-      border-radius: 20px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      letter-spacing: 1px;
-    }
-    .status-on {
-      background: rgba(16, 185, 129, 0.2);
-      color: #34d399;
-      border: 1px solid rgba(16, 185, 129, 0.3);
-    }
-    .status-off {
-      background: rgba(239, 68, 68, 0.2);
-      color: #f87171;
-      border: 1px solid rgba(239, 68, 68, 0.3);
-    }
-
-    .device-details {
-      color: var(--text-muted);
-      font-size: 0.95rem;
-      margin-bottom: 25px;
-      line-height: 1.8;
-      min-height: 50px;
-    }
-    .device-details span { display: block; }
-    .warning { color: #fbbf24; font-weight: 700; }
-
-    /* 전원 버튼 */
-    .power-btn {
-      width: 100%;
-      background: rgba(255,255,255,0.05);
-      border: 1px solid var(--glass-border);
-      box-shadow: none;
-      color: white;
-    }
-    .power-btn.is-on {
-      background: rgba(239, 68, 68, 0.15);
-      border-color: rgba(239, 68, 68, 0.4);
-      color: #fca5a5;
-    }
-    .power-btn.is-on:hover { background: rgba(239, 68, 68, 0.3); }
-    
-    .power-btn.is-off {
-      background: rgba(16, 185, 129, 0.15);
-      border-color: rgba(16, 185, 129, 0.4);
-      color: #6ee7b7;
-    }
-    .power-btn.is-off:hover { background: rgba(16, 185, 129, 0.3); }
-
-    .loading {
-      text-align: center;
-      font-size: 1.1rem;
-      color: var(--text-muted);
-      display: none;
-      margin-top: 60px;
-    }
-    .spinner {
-      width: 45px;
-      height: 45px;
-      border: 4px solid rgba(255,255,255,0.1);
-      border-left-color: var(--accent);
-      border-radius: 50%;
-      animation: spin 1s linear infinite;
-      margin: 0 auto 20px;
-    }
-
-    @keyframes spin { 100% { transform: rotate(360deg); } }
   </style>
 </head>
-<body>
-  <!-- 배경 장식 -->
-  <div class="blob blob-1"></div>
-  <div class="blob blob-2"></div>
 
-  <header>
-    <h1>ThinQ Sense 보호자 관제 센터</h1>
+<body class="h-screen flex flex-col overflow-hidden">
+
+  <!-- Header -->
+  <header class="h-16 glass-panel flex items-center justify-between px-6 z-10">
+    <div class="flex items-center gap-3">
+      <i class="fa-solid fa-satellite-dish text-blue-400 text-xl"></i>
+      <h1 class="text-xl font-bold tracking-wider">ThinQ Sense <span class="font-light text-gray-400">| 실시간 관제 센터</span>
+      </h1>
+    </div>
+    <div class="flex items-center gap-4">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+        <span class="text-sm text-green-400 font-semibold" id="conn-status">기기 연동 대기 중...</span>
+      </div>
+      <div class="flex gap-2">
+        <input type="text" id="userIdInput" placeholder="초대 코드 입력 (예: user_123)"
+          class="bg-gray-800 border border-gray-600 rounded px-3 py-1 text-sm outline-none focus:border-blue-400">
+        <button id="connectBtn"
+          class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-1 rounded text-sm font-bold transition">연동하기</button>
+      </div>
+    </div>
   </header>
 
-  <div class="container">
-    <div class="connection-panel">
-      <!-- 기본 ID로 test_user_01이 세팅되어 있습니다 -->
-      <input type="text" id="userIdInput" placeholder="보호 대상 사용자 ID 입력" value="test_user_01">
-      <button id="connectBtn">실시간 모니터링 연결</button>
+  <!-- Main Content -->
+  <div class="flex flex-1 overflow-hidden p-6 gap-6">
+
+    <!-- Left: History & Command Stream -->
+    <div class="w-1/3 glass-panel rounded-xl flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-gray-700 bg-gray-800/50">
+        <h2 class="font-bold flex items-center gap-2"><i class="fa-solid fa-terminal text-yellow-400"></i> 실시간 명령 로그
+        </h2>
+      </div>
+      <div class="flex-1 overflow-y-auto p-4 flex flex-col gap-3 font-mono text-sm" id="history-list">
+        <div class="text-gray-500 italic">음성 명령을 대기 중입니다...</div>
+      </div>
     </div>
 
-    <div class="loading" id="loading">
-      <div class="spinner"></div>
-      <p>가전 상태를 실시간으로 동기화 중입니다...</p>
-    </div>
-
-    <div class="dashboard" id="dashboard">
-      <!-- 기기 카드가 여기에 표시됩니다 -->
+    <!-- Right: Appliances Grid -->
+    <div class="w-2/3 glass-panel rounded-xl p-6 flex flex-col">
+      <h2 class="font-bold text-lg mb-6 flex items-center gap-2"><i class="fa-solid fa-border-all text-purple-400"></i>
+        스마트홈 가전 현황</h2>
+      <div class="grid grid-cols-3 gap-6 auto-rows-max" id="appliances-grid">
+        <!-- Appliance Cards Will Be Injected Here -->
+      </div>
     </div>
   </div>
 
-  <!-- Firebase 모듈 임포트 -->
+  <!-- Firebase Scripts -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-    import { getFirestore, collection, query, where, onSnapshot, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import { getFirestore, collection, query, where, onSnapshot, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-    // 앱 소스에서 추출한 실제 Firebase 연결 정보
     const firebaseConfig = {
       apiKey: "AIzaSyAKswQMeMHtLiEirKUPeYdWTubtL33WwhM",
       authDomain: "dx-project-b9f23.firebaseapp.com",
@@ -270,127 +130,180 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    const connectBtn = document.getElementById('connectBtn');
-    const userIdInput = document.getElementById('userIdInput');
-    const dashboard = document.getElementById('dashboard');
-    const loading = document.getElementById('loading');
+    let unsubAppliances = null;
+    let unsubHistory = null;
 
-    let unsubscribe = null;
-    let currentUser = null;
+    document.getElementById('connectBtn').addEventListener('click', () => {
+      const userId = document.getElementById('userIdInput').value.trim();
+      if (!userId) return alert('초대 코드를 입력해주세요.');
 
-    connectBtn.addEventListener('click', () => {
-      const userId = userIdInput.value.trim();
-      if(!userId) return alert('사용자 ID를 입력해주세요.');
+      document.getElementById('conn-status').innerText = `연동 완료: ${userId}`;
+      document.getElementById('appliances-grid').innerHTML = '';
+      document.getElementById('history-list').innerHTML = '';
 
-      if(unsubscribe) unsubscribe(); // 기존 연결 해제
+      if (unsubAppliances) unsubAppliances();
+      if (unsubHistory) unsubHistory();
 
-      currentUser = userId;
-      dashboard.style.display = 'none';
-      dashboard.innerHTML = '';
-      loading.style.display = 'block';
-
-      // appliances_status 컬렉션에서 해당 유저의 기기들을 실시간(onSnapshot)으로 구독
-      const q = query(collection(db, "appliances_status"), where("thinq_user_id", "==", userId));
-      
-      unsubscribe = onSnapshot(q, (snapshot) => {
-        loading.style.display = 'none';
-        dashboard.style.display = 'grid';
-
-        if(snapshot.empty && dashboard.innerHTML === '') {
-          dashboard.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: #94a3b8; font-size: 1.1rem;">등록된 가전 기기가 없거나 앱이 아직 실행되지 않았습니다.</p>';
-          return;
-        }
-
-        snapshot.docChanges().forEach((change) => {
-          const data = change.doc.data();
-          const docId = change.doc.id;
-          
-          if (change.type === "added" || change.type === "modified") {
-            updateOrCreateCard(docId, data);
-          }
-          if (change.type === "removed") {
-            const el = document.getElementById(`device-${docId}`);
-            if(el) el.remove();
-          }
+      // Subscribe to Appliances
+      const qApps = query(collection(db, 'appliances_status'), where('thinq_user_id', '==', userId));
+      unsubAppliances = onSnapshot(qApps, (snapshot) => {
+        snapshot.docs.forEach(doc => {
+          updateApplianceUI(doc.data());
         });
-      }, (error) => {
-        console.error("Error fetching data:", error);
-        alert('데이터베이스 연결 권한이 없거나 오류가 발생했습니다.');
-        loading.style.display = 'none';
+      });
+
+      // Subscribe to History (removed orderBy to avoid composite index issues, sort locally)
+      const qHist = query(collection(db, 'control_histories'), where('thinq_user_id', '==', userId));
+      unsubHistory = onSnapshot(qHist, (snapshot) => {
+        const histContainer = document.getElementById('history-list');
+        histContainer.innerHTML = '';
+
+        // Sort documents manually by executed_at or history_id (timestamp)
+        const sortedDocs = snapshot.docs.sort((a, b) => {
+          const timeA = a.data().executed_at ? a.data().executed_at.toMillis() : Date.now();
+          const timeB = b.data().executed_at ? b.data().executed_at.toMillis() : Date.now();
+          return timeB - timeA;
+        }).slice(0, 15);
+
+        sortedDocs.forEach(doc => {
+          const data = doc.data();
+          const time = data.executed_at ? new Date(data.executed_at.toDate()).toLocaleTimeString() : '방금 전';
+          const isSuccess = data.status === 'success';
+
+          histContainer.innerHTML += `
+            <div class="bg-gray-800/80 p-3 rounded border-l-4 ${isSuccess ? 'border-green-500' : 'border-red-500'}">
+              <div class="text-xs text-gray-400 mb-1">[${time}] ${data.thinq_device_id}</div>
+              <div class="${isSuccess ? 'text-green-300' : 'text-red-300'} font-semibold">⚡ ${data.command}</div>
+            </div>
+          `;
+        });
       });
     });
 
-    // 화면에 기기 카드 그리기 (업데이트 포함)
-    function updateOrCreateCard(docId, data) {
-      let card = document.getElementById(`device-${docId}`);
-      
-      const isPowerOn = data.power === true;
-      const statusClass = isPowerOn ? 'status-on' : 'status-off';
-      const statusText = isPowerOn ? '전원 켜짐' : '전원 꺼짐';
-      
-      let detailsHtml = '';
-      if(isPowerOn && data.isRunning && data.currentCourse) {
-        detailsHtml += `<span>작동 상태: <strong>${data.currentCourse}</strong></span>`;
-        if(data.remainingMinutes > 0) {
-          detailsHtml += `<span>남은 시간: <strong style="color: #fff;">${data.remainingMinutes}분</strong></span>`;
+    let fridgeTimer = null;
+    let fridgeAlertActive = false;
+
+    window.closeAlertModal = function() {
+      hideFridgeAlert();
+    };
+
+    function checkFridgeDoor(appData) {
+      if (appData.appliance_id === 'fridge') {
+        const isDoorOpen = appData.doorOpen;
+        if (isDoorOpen) {
+          if (!fridgeTimer && !fridgeAlertActive) {
+            console.log("Fridge door opened. Timer started.");
+            fridgeTimer = setTimeout(() => {
+              showFridgeAlert();
+            }, 15000);
+          }
+        } else {
+          if (fridgeTimer) {
+            clearTimeout(fridgeTimer);
+            fridgeTimer = null;
+          }
+          if (fridgeAlertActive) {
+            hideFridgeAlert();
+          }
         }
-      } else if (!isPowerOn) {
-        detailsHtml += `<span>현재 대기 중입니다.</span>`;
-      } else {
-        detailsHtml += `<span>켜져 있지만 작동 중은 아닙니다.</span>`;
-      }
-
-      if(data.doorOpen) {
-        detailsHtml += `<span class="warning">⚠️ 현재 문이 열려 있습니다!</span>`;
-      }
-
-      const btnClass = isPowerOn ? 'is-on' : 'is-off';
-      const btnText = isPowerOn ? '원격으로 전원 끄기' : '원격으로 전원 켜기';
-
-      const content = `
-        <div class="device-header">
-          <h3 class="device-name">${data.name || '알 수 없는 기기'}</h3>
-          <span class="status-badge ${statusClass}">${statusText}</span>
-        </div>
-        <div class="device-details">
-          ${detailsHtml}
-        </div>
-        <button class="power-btn ${btnClass}" onclick="togglePower('${docId}', ${isPowerOn}, '${data.appliance_id}')">${btnText}</button>
-      `;
-
-      if(card) {
-        card.innerHTML = content;
-      } else {
-        card = document.createElement('div');
-        card.id = `device-${docId}`;
-        card.className = 'device-card';
-        card.innerHTML = content;
-        dashboard.appendChild(card);
       }
     }
 
-    // 전원 원격 제어 함수 (전역)
-    window.togglePower = async function(docId, currentPower, appId) {
-      if(!currentUser) return;
-      const newPower = !currentPower;
-      
-      // 냉장고 안전장치
-      if(appId === 'fridge' && !newPower) {
-        alert("안전상의 이유로 냉장고 전원은 원격에서 끌 수 없습니다.");
-        return;
+    function showFridgeAlert() {
+      fridgeAlertActive = true;
+      const modal = document.getElementById('alert-modal');
+      modal.classList.remove('hidden');
+    }
+
+    function hideFridgeAlert() {
+      fridgeAlertActive = false;
+      const modal = document.getElementById('alert-modal');
+      modal.classList.add('hidden');
+    }
+
+    const icons = {
+      'washer': 'fa-soap', 'aircon': 'fa-wind', 'fridge': 'fa-temperature-low',
+      'tv': 'fa-tv', 'dryer': 'fa-shirt', 'airpurifier': 'fa-fan', 'robotcleaner': 'fa-robot'
+    };
+
+    function updateApplianceUI(appData) {
+      checkFridgeDoor(appData);
+      const grid = document.getElementById('appliances-grid');
+      let card = document.getElementById(`card-${appData.appliance_id}`);
+
+      const isActive = appData.power || appData.isRunning;
+      const isRunning = appData.isRunning;
+      const isDoorOpen = appData.doorOpen;
+      const glowClass = isActive ? 'glow-active' : 'border-gray-700';
+      const iconClass = icons[appData.type] || 'fa-plug';
+      const spinClass = isRunning ? 'spin-active text-blue-400' : 'text-gray-500';
+
+      let detailsHtml = '';
+      if (!appData.power && !appData.isRunning) {
+        detailsHtml = `<div class="text-lg font-bold text-gray-500">꺼짐</div>`;
+      } else if (appData.type === 'aircon' || appData.type === 'fridge') {
+        detailsHtml = `<div class="text-2xl font-bold ${isActive ? 'neon-text' : ''}">${appData.temperature}°C</div>`;
+      } else if (appData.type === 'washer' || appData.type === 'dryer') {
+        detailsHtml = `<div class="text-lg font-bold ${isActive ? 'text-blue-300' : ''}">${appData.remainingMinutes > 0 ? appData.remainingMinutes + ' 분 남음' : (appData.currentCourse || '대기')}</div>`;
+      } else {
+        const courseLabel = (isActive && appData.currentCourse) ? appData.currentCourse : (isActive ? '켜짐' : '꺼짐');
+        detailsHtml = `<div class="text-lg font-bold ${isActive ? 'text-green-300' : ''}">${courseLabel}</div>`;
       }
 
-      try {
-        const ref = doc(db, "appliances_status", docId);
-        await updateDoc(ref, {
-          power: newPower,
-          isRunning: newPower ? false : false // 껐다 켤 경우 초기화
-        });
-      } catch (e) {
-        console.error(e);
-        alert('전원 제어 명령 전송에 실패했습니다.');
+      if (isDoorOpen) {
+        detailsHtml += `<div class="text-red-400 text-xs font-bold mt-1 bg-red-900/30 px-2 py-1 rounded w-fit">⚠️ 문 열림 경고</div>`;
       }
-    };
+
+      const cardHtml = `
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="font-bold text-gray-200">${appData.name}</h3>
+            <span class="text-xs text-gray-500 uppercase tracking-wider">${appData.location}</span>
+          </div>
+          <div class="w-12 h-12 rounded-full bg-gray-800 flex items-center justify-center ${isRunning ? 'pulse-effect relative' : ''}">
+            <i class="fa-solid ${iconClass} text-xl ${spinClass}"></i>
+          </div>
+        </div>
+        <div class="mt-4">
+          ${detailsHtml}
+        </div>
+      `;
+
+      if (card) {
+        // Update existing card
+        card.className = `p-5 rounded-xl border transition-all duration-300 bg-gray-800/40 ${glowClass}`;
+        card.innerHTML = cardHtml;
+      } else {
+        // Create new card
+        const newCard = document.createElement('div');
+        newCard.id = `card-${appData.appliance_id}`;
+        newCard.className = `p-5 rounded-xl border transition-all duration-300 bg-gray-800/40 ${glowClass}`;
+        newCard.innerHTML = cardHtml;
+        grid.appendChild(newCard);
+      }
+    }
+
+    // 페이지 로드 시 자동 연동 실행
+    window.addEventListener('load', () => {
+      const input = document.getElementById('userIdInput');
+      input.value = 'test_user_01';
+      document.getElementById('connectBtn').click();
+    });
   </script>
+
+  <!-- Alert Modal -->
+  <div id="alert-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 hidden">
+    <div class="glass-panel w-96 p-6 rounded-2xl shadow-2xl border border-red-500/30 flex flex-col items-center text-center">
+      <div class="w-16 h-16 rounded-full bg-red-900/30 border border-red-500/50 flex items-center justify-center mb-4 text-red-500 text-3xl animate-bounce">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <h3 class="text-xl font-bold text-red-400 mb-2">🚨 냉장고 문 열림 경고</h3>
+      <p class="text-gray-300 text-sm mb-6 leading-relaxed">디바이스 냉장고의 문이 <span class="text-red-400 font-bold">15초 이상</span> 열려 있습니다!<br>냉장고 문을 신속하게 닫아주세요.</p>
+      <button onclick="closeAlertModal()" class="w-full bg-red-600 hover:bg-red-500 text-white font-bold py-2.5 px-4 rounded-xl transition duration-200">
+        확인
+      </button>
+    </div>
+  </div>
 </body>
+
 </html>
